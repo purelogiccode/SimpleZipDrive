@@ -452,8 +452,21 @@ public partial class MainWindow : Window, IDisposable
 
         if (folders.Count == 0) return;
 
+        // A drive root (for example "D:\") is exposed by Avalonia with a relative Path,
+        // and Uri.LocalPath throws for relative URIs. TryGetLocalPath reads the underlying
+        // FileSystemInfo instead, so roots and other local folders resolve correctly.
+        var mountFolder = folders[0].TryGetLocalPath();
+        if (mountFolder is null)
+        {
+            _loggingService.Log("The selected mount folder is not a local file-system folder.");
+            MessageBox.Show(
+                "The selected location is not a folder on a local or mounted drive. Please choose a different folder.",
+                "Invalid Mount Folder", MessageBoxButton.Ok, MessageBoxImage.Warning);
+            return;
+        }
+
 #pragma warning disable IL3002
-        await _mountService.MountAsync(archivePath, folders[0].Path.LocalPath);
+        await _mountService.MountAsync(archivePath, mountFolder);
 #pragma warning restore IL3002
     }
 
@@ -470,7 +483,7 @@ public partial class MainWindow : Window, IDisposable
             ]
         });
 
-        return files.Count > 0 ? files[0].Path.LocalPath : null;
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
     private async void Unmount_ClickAsync(object? sender, RoutedEventArgs e)

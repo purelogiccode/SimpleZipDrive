@@ -1,5 +1,10 @@
 # What's New
 
+## 3.1.6
+
+### Fixed
+- **Mounting as a folder into a drive root no longer crashes (bug reports #70825/#70826).** Choosing a root folder such as `C:\` or `D:\` in the folder picker made *Mount as Folder* fail with *"This operation is not supported for a relative URI"*: Avalonia exposes a drive root's path as a relative URI, and `Uri.LocalPath` rejects relative URIs. The selected folder is now resolved through `TryGetLocalPath`, which reads the real file-system path, and a location without a local path is rejected with a clear message instead of an exception. The archive picker and the cross-integrity mount folder setting use the same handling.
+
 ## 3.1.5
 
 ### Fixed

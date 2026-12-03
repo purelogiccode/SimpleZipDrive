@@ -158,7 +158,8 @@ public partial class SettingsWindow : Window
                 SuggestedStartLocation = startLocation
             });
 
-            if (folders.Count > 0) MountFolderTextBox.Text = folders[0].Path.LocalPath;
+            if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } folderPath)
+                MountFolderTextBox.Text = folderPath;
         }
         catch (Exception ex)
         {
