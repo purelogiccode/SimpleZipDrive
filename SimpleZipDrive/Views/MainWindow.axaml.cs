@@ -444,13 +444,15 @@ public partial class MainWindow : Window, IDisposable
 
     private async Task MountAsFolderAsync(string archivePath)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
-        {
-            Title = "Select Mount Folder",
-            AllowMultiple = false
-        });
+        var folders = await StoragePickerHelper.TryOpenAsync(
+            () => StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = "Select Mount Folder",
+                AllowMultiple = false
+            }),
+            "Select Mount Folder");
 
-        if (folders.Count == 0) return;
+        if (folders is not { Count: > 0 }) return;
 
         // A drive root (for example "D:\") is exposed by Avalonia with a relative Path,
         // and Uri.LocalPath throws for relative URIs. TryGetLocalPath reads the underlying
@@ -472,18 +474,20 @@ public partial class MainWindow : Window, IDisposable
 
     private async Task<string?> PickArchiveAsync()
     {
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = "Select Archive File",
-            AllowMultiple = false,
-            FileTypeFilter =
-            [
-                new FilePickerFileType("Archive files") { Patterns = ArchiveFormats.DialogPatterns },
-                new FilePickerFileType("All files") { Patterns = ArchiveFormats.AllFilesPatterns }
-            ]
-        });
+        var files = await StoragePickerHelper.TryOpenAsync(
+            () => StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Select Archive File",
+                AllowMultiple = false,
+                FileTypeFilter =
+                [
+                    new FilePickerFileType("Archive files") { Patterns = ArchiveFormats.DialogPatterns },
+                    new FilePickerFileType("All files") { Patterns = ArchiveFormats.AllFilesPatterns }
+                ]
+            }),
+            "Select Archive File");
 
-        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        return files is { Count: > 0 } ? files[0].TryGetLocalPath() : null;
     }
 
     private async void Unmount_ClickAsync(object? sender, RoutedEventArgs e)

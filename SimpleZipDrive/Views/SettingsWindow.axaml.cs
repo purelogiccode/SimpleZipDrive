@@ -151,14 +151,16 @@ public partial class SettingsWindow : Window
             if (!string.IsNullOrEmpty(currentPath) && Directory.Exists(currentPath))
                 startLocation = await StorageProvider.TryGetFolderFromPathAsync(currentPath);
 
-            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
-            {
-                Title = "Select Cross-Integrity Mount Folder",
-                AllowMultiple = false,
-                SuggestedStartLocation = startLocation
-            });
+            var folders = await StoragePickerHelper.TryOpenAsync(
+                () => StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+                {
+                    Title = "Select Cross-Integrity Mount Folder",
+                    AllowMultiple = false,
+                    SuggestedStartLocation = startLocation
+                }),
+                "Select Cross-Integrity Mount Folder");
 
-            if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } folderPath)
+            if (folders is { Count: > 0 } && folders[0].TryGetLocalPath() is { } folderPath)
                 MountFolderTextBox.Text = folderPath;
         }
         catch (Exception ex)
