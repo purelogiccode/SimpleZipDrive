@@ -6,6 +6,13 @@
 - **A native file-dialog failure no longer aborts mounting or fills the bug tracker (bug report #70965).** On some Windows builds Avalonia's file picker throws a COM exception (*"GetFileTypeIndex failed"*) right after the dialog closes. The archive picker, the mount-folder picker and the cross-integrity mount folder picker now retry once and, if the shell still fails, show a clear message instead of reporting a mount error. Other picker exceptions still propagate unchanged.
 - **Mounting as a folder into a drive root no longer crashes (bug reports #70825/#70826, duplicates #70993-#70995).** Choosing a root folder such as `C:\` or `D:\` in the folder picker made *Mount as Folder* fail with *"This operation is not supported for a relative URI"*: Avalonia exposes a drive root's path as a relative URI, and `Uri.LocalPath` rejects relative URIs. The selected folder is now resolved through `TryGetLocalPath`, which reads the real file-system path, and a location without a local path is rejected with a clear message instead of an exception. The archive picker and the cross-integrity mount folder setting use the same handling.
 
+### Changed
+- **Dependency updates:** Avalonia 12.2.1, Serilog 4.4.2, Serilog.Sinks.File 8.0.0, Serilog.Sinks.Debug 3.0.1, Meziantou.Analyzer 3.0.344, xunit.runner.visualstudio 4.0.2, ZArchiveSharp 1.5.0, XISOSharp 2.2.0, and the latest `github/codeql-action` release. Every GitHub Action used by the CI, release and security workflows stays pinned to a full commit hash.
+
+### Internal
+- **Central package versions are exactly pinned again (code-scanning alert #9).** Commit `9c5e71b` had dropped the exact `[x.y.z]` pins for Meziantou.Analyzer, Serilog and XISOSharp, which lowered the OpenSSF Scorecard Pinned-Dependencies score. All `PackageVersion` entries use exact versions again, so restores stay reproducible and the Scorecard check is satisfied.
+- The suite now contains **1,508 tests**, and the solution stays analyzer-warning-clean (`jb inspectcode`: 0 warnings, 0 errors).
+
 ## 3.1.5
 
 ### Fixed

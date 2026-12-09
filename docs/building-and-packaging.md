@@ -87,13 +87,13 @@ If the bundles are wrong, do **not** approve: cancel the run, fix, and re-run.
 # All targets (any host can build any runtime identifier; macOS gets .tar.gz instead of
 # .dmg on a non-macOS host because hdiutil is macOS-only). On Windows the AppImage format
 # is skipped; run the script on Linux to produce it.
-.\scripts\package-release.ps1 -Version 3.1.5
+.\scripts\package-release.ps1 -Version 3.1.6
 
 # Only the targets for one OS
-.\scripts\package-release.ps1 -Version 3.1.5 -RuntimeIdentifiers win-x64,win-arm64
+.\scripts\package-release.ps1 -Version 3.1.6 -RuntimeIdentifiers win-x64,win-arm64
 
 # Linux portable + installer formats (AppImage needs appimagetool)
-.\scripts\package-release.ps1 -Version 3.1.5 -RuntimeIdentifiers linux-x64,linux-arm64 `
+.\scripts\package-release.ps1 -Version 3.1.6 -RuntimeIdentifiers linux-x64,linux-arm64 `
     -LinuxFormats deb,appimage
 ```
 
